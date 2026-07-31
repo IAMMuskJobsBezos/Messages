@@ -248,6 +248,8 @@ class ThreadActivity : SimpleActivity() {
 
         notificationManager.cancel(threadId.hashCode())
 
+        refreshParticipantsContactInfo()
+
         ensureBackgroundThread {
             val newConv = conversationsDB.getConversationWithThreadId(threadId)
             if (newConv != null) {
@@ -365,12 +367,10 @@ class ThreadActivity : SimpleActivity() {
 
         if (participants.size == 1) {
             val participant = participants.first()
-            val isSavedContact = participant.name != participant.phoneNumbers.first().value &&
-                participant.name != participant.phoneNumbers.first().normalizedNumber
             addDropdownOption(org.fossify.commons.R.drawable.ic_phone_vector, getString(org.fossify.commons.R.string.call)) {
                 dialNumber()
             }
-            if (isSavedContact) {
+            if (isSavedContact(participant)) {
                 addDropdownOption(org.fossify.commons.R.drawable.ic_person_vector, getString(R.string.view_contact)) {
                     viewContact()
                 }
@@ -383,15 +383,32 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
         } else {
-            // group conversations pick the person in a second step, like the wireframe
+            // group conversations pick the person in a second step, like the wireframe.
+            // "View" only offers already-saved participants, "Add to contacts" only the
+            // unsaved ones, so a mixed group shows all three actions and a fully-known or
+            // fully-unknown group only shows the one that applies.
+            val knownParticipants = participants.filter { isSavedContact(it) }
+            val unknownParticipants = participants.filter { !isSavedContact(it) }
+
             addDropdownOption(org.fossify.commons.R.drawable.ic_phone_vector, getString(org.fossify.commons.R.string.call)) {
-                showNumberChoices(org.fossify.commons.R.drawable.ic_phone_vector) { number ->
+                showNumberChoices(org.fossify.commons.R.drawable.ic_phone_vector, participants) { number ->
                     dialNumber(number)
                 }
             }
-            addDropdownOption(org.fossify.commons.R.drawable.ic_add_person_vector, getString(R.string.add_to_contacts)) {
-                showNumberChoices(org.fossify.commons.R.drawable.ic_add_person_vector) { number ->
-                    addNumberToContact(number)
+
+            if (knownParticipants.isNotEmpty()) {
+                addDropdownOption(org.fossify.commons.R.drawable.ic_person_vector, getString(R.string.view_contact)) {
+                    showNumberChoices(org.fossify.commons.R.drawable.ic_person_vector, knownParticipants) { number ->
+                        viewContact(number)
+                    }
+                }
+            }
+
+            if (unknownParticipants.isNotEmpty()) {
+                addDropdownOption(org.fossify.commons.R.drawable.ic_add_person_vector, getString(R.string.add_to_contacts)) {
+                    showNumberChoices(org.fossify.commons.R.drawable.ic_add_person_vector, unknownParticipants) { number ->
+                        addNumberToContact(number)
+                    }
                 }
             }
         }
@@ -399,9 +416,14 @@ class ThreadActivity : SimpleActivity() {
         binding.threadHeaderDropdownScrim.beVisible()
     }
 
-    private fun showNumberChoices(iconId: Int, onPick: (String) -> Unit) {
+    private fun isSavedContact(participant: SimpleContact): Boolean {
+        val firstNumber = participant.phoneNumbers.firstOrNull() ?: return false
+        return participant.name != firstNumber.value && participant.name != firstNumber.normalizedNumber
+    }
+
+    private fun showNumberChoices(iconId: Int, participantsToShow: List<SimpleContact>, onPick: (String) -> Unit) {
         binding.threadHeaderDropdown.removeAllViews()
-        participants.forEach { participant ->
+        participantsToShow.forEach { participant ->
             val number = participant.phoneNumbers.first().normalizedNumber
             addDropdownOption(iconId, participant.name, hideOnClick = true) {
                 onPick(number)
@@ -432,10 +454,10 @@ class ThreadActivity : SimpleActivity() {
         }
     }
 
-    private fun viewContact() {
-        val number = participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.normalizedNumber ?: return
+    private fun viewContact(number: String? = null) {
+        val phoneNumber = number ?: participants.firstOrNull()?.phoneNumbers?.firstOrNull()?.normalizedNumber ?: return
         ensureBackgroundThread {
-            val uri = getContactLookupUriForPhoneNumber(number) ?: return@ensureBackgroundThread
+            val uri = getContactLookupUriForPhoneNumber(phoneNumber) ?: return@ensureBackgroundThread
             runOnUiThread {
                 Intent(Intent.ACTION_VIEW).apply {
                     setDataAndType(uri, ContactsContract.Contacts.CONTENT_ITEM_TYPE)
@@ -1281,6 +1303,41 @@ class ThreadActivity : SimpleActivity() {
             }
             runOnUiThread {
                 maybeDisableShortCodeReply()
+            }
+        }
+    }
+
+    // a contact saved (or edited) while this thread is open doesn't retroactively update the
+    // in-memory `participants` list, so re-check against Simple Contacts on every resume - this
+    // is what makes a just-added participant show up as "known" (View, not Add) right away.
+    private fun refreshParticipantsContactInfo() {
+        if (participants.isEmpty()) {
+            return
+        }
+
+        val privateCursor = getMyContactsCursor(favoritesOnly = false, withPhoneNumbersOnly = true)
+        ensureBackgroundThread {
+            val contacts = MyContactsContentProvider.getSimpleContacts(this, privateCursor)
+            if (contacts.isEmpty()) {
+                return@ensureBackgroundThread
+            }
+
+            privateContacts = contacts
+            var changed = false
+            participants.forEach { participant ->
+                val number = participant.phoneNumbers.firstOrNull()?.normalizedNumber ?: return@forEach
+                val match = contacts.firstOrNull { it.doesHavePhoneNumber(number) } ?: return@forEach
+                if (participant.name != match.name || participant.photoUri != match.photoUri) {
+                    participant.name = match.name
+                    participant.photoUri = match.photoUri
+                    changed = true
+                }
+            }
+
+            if (changed) {
+                runOnUiThread {
+                    setupThreadTitle()
+                }
             }
         }
     }
