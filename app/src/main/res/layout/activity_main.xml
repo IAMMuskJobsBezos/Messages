@@ -181,6 +181,7 @@
             android:layout_height="@dimen/new_conversation_icon_size"
             android:layout_marginEnd="@dimen/medium_margin"
             android:contentDescription="@string/new_conversation"
+            android:duplicateParentState="true"
             android:src="@drawable/ic_plus_vector"
             tools:tint="#FFFFFF" />
 
@@ -188,6 +189,7 @@
             android:id="@+id/conversations_fab_text"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:duplicateParentState="true"
             android:text="@string/new_conversation_button"
             android:textSize="@dimen/extra_big_text_size"
             tools:textColor="#FFFFFF" />

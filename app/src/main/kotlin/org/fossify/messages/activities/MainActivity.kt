@@ -16,7 +16,9 @@ import android.view.ViewGroup
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnLayout
 import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.recyclerview.widget.DividerItemDecoration
 import org.fossify.commons.dialogs.PermissionRequiredDialog
 import org.fossify.commons.extensions.adjustAlpha
@@ -71,6 +73,7 @@ import org.fossify.messages.extensions.getConversations
 import org.fossify.messages.extensions.getMessages
 import org.fossify.messages.extensions.insertOrUpdateConversation
 import org.fossify.messages.extensions.messagesDB
+import org.fossify.messages.extensions.setupInvertingPillButton
 import org.fossify.messages.helpers.SEARCHED_MESSAGE_ID
 import org.fossify.messages.helpers.THREAD_ID
 import org.fossify.messages.helpers.THREAD_TITLE
@@ -112,7 +115,10 @@ class MainActivity : SimpleActivity() {
             resources.getDimension(org.fossify.commons.R.dimen.actionbar_text_size)
         )
 
-        setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.conversationsList))
+        // conversationsList's own bottom padding is handled below (fabClearanceInsetsListener),
+        // not by setupEdgeToEdge, so the floating conversationsFab's footprint can be folded in
+        // too - otherwise the last conversation row can be scrolled to sit underneath the pill.
+        setupEdgeToEdge()
         val fabBaseBottomMargin = resources.getDimensionPixelSize(org.fossify.commons.R.dimen.activity_margin)
         ViewCompat.setOnApplyWindowInsetsListener(binding.conversationsFab) { view, insets ->
             val systemBarsBottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
@@ -120,6 +126,26 @@ class MainActivity : SimpleActivity() {
                 bottomMargin = fabBaseBottomMargin + systemBarsBottom
             }
             insets
+        }
+
+        val fabClearanceInsetsListener = androidx.core.view.OnApplyWindowInsetsListener { view, insets ->
+            val imeAndSystemBottom = insets.getInsets(
+                WindowInsetsCompat.Type.ime() or WindowInsetsCompat.Type.systemBars()
+            ).bottom
+            // Just enough to clear the pill when scrolled fully up, not its full height plus
+            // margin on top of that (which left an oversized empty gap below the last row). The
+            // extra normal_margin on top of the half-margin is breathing room so the last row
+            // sits clear of the pill instead of flush against/under it.
+            val extraClearance = resources.getDimensionPixelSize(org.fossify.commons.R.dimen.normal_margin)
+            val fabClearance = binding.conversationsFab.height + fabBaseBottomMargin / 2 + extraClearance
+            view.updatePadding(bottom = imeAndSystemBottom + fabClearance)
+            insets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(binding.conversationsList, fabClearanceInsetsListener)
+        // conversationsFab is wrap_content and unmeasured on the first inset dispatch; once it
+        // has a real height, force a re-dispatch so the padding above accounts for it.
+        binding.conversationsFab.doOnLayout {
+            ViewCompat.requestApplyInsets(binding.conversationsList)
         }
 
         checkAndDeleteOldRecycleBinMessages()
@@ -157,12 +183,13 @@ class MainActivity : SimpleActivity() {
         binding.noConversationsPlaceholder2.underlineText()
 
         val fabContrastColor = properPrimaryColor.getContrastColor()
-        binding.conversationsFab.apply {
-            background = AppCompatResources.getDrawable(this@MainActivity, R.drawable.button_rounded_background)
-            background.applyColorFilter(properPrimaryColor)
-        }
-        binding.conversationsFabIcon.applyColorFilter(fabContrastColor)
-        binding.conversationsFabText.setTextColor(fabContrastColor)
+        setupInvertingPillButton(
+            button = binding.conversationsFab,
+            icon = binding.conversationsFabIcon,
+            label = binding.conversationsFabText,
+            fillColor = properPrimaryColor,
+            contrastColor = fabContrastColor
+        )
         binding.conversationsFastscroller.updateColors(properPrimaryColor)
         binding.conversationsProgressBar.setIndicatorColor(properPrimaryColor)
         binding.conversationsProgressBar.trackColor = properPrimaryColor.adjustAlpha(LOWER_ALPHA)

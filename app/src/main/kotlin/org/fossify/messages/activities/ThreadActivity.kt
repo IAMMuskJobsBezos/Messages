@@ -891,7 +891,6 @@ class ThreadActivity : SimpleActivity() {
             threadTypeMessage.onTextChangeListener {
                 messageToResend = null
                 checkSendMessageAvailability()
-                updateVoicePillLayout(hasText = it.isNotEmpty())
                 val messageString = if (config.useSimpleCharacters) {
                     it.normalizeString()
                 } else {
@@ -1077,11 +1076,11 @@ class ThreadActivity : SimpleActivity() {
         inputMode = mode
         binding.inputModeHolder.apply {
             inputModeIdleHolder.beVisibleIf(mode == InputMode.IDLE)
-            inputModeVoicePill.beVisibleIf(mode == InputMode.KEYBOARD)
+            // The keyboard now carries its own permanent voice key inline in its suggestion
+            // strip, so the floating pill duplicating it above the keyboard is redundant - keep
+            // it hidden while typing (mode == KEYBOARD). Idle and Listening state are unchanged.
+            inputModeVoicePill.beGone()
             inputModeListeningHolder.beVisibleIf(mode == InputMode.LISTENING)
-        }
-        if (mode == InputMode.KEYBOARD) {
-            updateVoicePillLayout(hasText = binding.messageHolder.threadTypeMessage.value.isNotEmpty())
         }
     }
 
