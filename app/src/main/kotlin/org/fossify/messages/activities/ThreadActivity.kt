@@ -998,7 +998,7 @@ class ThreadActivity : SimpleActivity() {
 
         inputModeListeningLabel.setTextColor(getProperTextColor())
 
-        inputModeVoiceButton.setOnClickListener { startListening() }
+        inputModeVoiceButton.setOnClickListener { showElderVoiceListening() }
         inputModeKeyboardButton.setOnClickListener { showKeyboardMode() }
         inputModeVoicePill.setOnClickListener { startListening() }
         inputModeListeningKeyboardPill.setOnClickListener { stopListening() }
@@ -1037,6 +1037,9 @@ class ThreadActivity : SimpleActivity() {
                 setInputMode(InputMode.KEYBOARD)
             } else if (!imeVisible && inputMode == InputMode.KEYBOARD) {
                 setInputMode(InputMode.IDLE)
+            }
+            if (imeVisible) {
+                binding.messageHolder.threadTypeMessage.privateImeOptions = null
             }
             insets
         }
@@ -1140,6 +1143,19 @@ class ThreadActivity : SimpleActivity() {
         setInputMode(InputMode.KEYBOARD)
         binding.messageHolder.threadTypeMessage.requestFocus()
         window.insetsController(binding.messageHolder.threadTypeMessage).show(WindowInsetsCompat.Type.ime())
+    }
+
+    // A regular Activity can't force-switch the system IME directly - InputMethodManager.setInputMethod()
+    // is ignored unless called from within an already-bound IME's own privileged token (confirmed via
+    // logcat: "setInputMethod is ignored. Call it within attachToken()..."). So instead this sets a
+    // one-shot marker HeliBoard's LatinIME reads off EditorInfo.privateImeOptions
+    // (IME_OPTION_SWITCH_TO_VOICE_SHORTCUT in LatinIME.java) and acts on itself once bound, exactly
+    // mirroring what happens when the user taps HeliBoard's own mic key. Cleared once the IME becomes
+    // visible (see setupInputModeArea's insets listener) so returning here later via ElderVoice's
+    // "Keyboard" button doesn't immediately bounce back into voice mode.
+    private fun showElderVoiceListening() {
+        binding.messageHolder.threadTypeMessage.privateImeOptions = IME_OPTION_SWITCH_TO_VOICE_SHORTCUT
+        showKeyboardMode()
     }
 
     // Photos shared into the app from elsewhere (Android share sheet -> NewConversationActivity
@@ -1971,5 +1987,8 @@ class ThreadActivity : SimpleActivity() {
     companion object {
         private const val SCROLL_TO_BOTTOM_FAB_LIMIT = 20
         private const val PREFETCH_THRESHOLD = 45
+
+        // Must match LatinIME.IME_OPTION_SWITCH_TO_VOICE_SHORTCUT in the HeliBoard module.
+        private const val IME_OPTION_SWITCH_TO_VOICE_SHORTCUT = "switchToVoiceShortcut"
     }
 }
