@@ -895,10 +895,13 @@ class ThreadActivity : SimpleActivity() {
             )
             threadSendMessage.background.applyColorFilter(properPrimaryColor)
 
-            // field's lavender fill and fixed corner radius are baked into eb_bg_composer_field
-            // (XML default) - no runtime tinting needed there.
-            // updateTextColors() above sweeps this field's hint/text color too - reassert the
-            // spec's ink-on-lavender / plum-placeholder pair after it
+            // updateTextColors() above blanket-tints every EditText's background with the
+            // primary color (byzantium), clobbering eb_bg_composer_field's own lavender fill -
+            // reassign a fresh, untinted instance of it, then reassert the ink-on-lavender /
+            // plum-placeholder text pair updateTextColors() also swept
+            threadTypeMessage.background = AppCompatResources.getDrawable(
+                this@ThreadActivity, R.drawable.eb_bg_composer_field
+            )
             threadTypeMessage.setTextColor(getProperTextColor())
             threadTypeMessage.setHintTextColor(ContextCompat.getColor(this@ThreadActivity, R.color.eb_plum_700))
 
