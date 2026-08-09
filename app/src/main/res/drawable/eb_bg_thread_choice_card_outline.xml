@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+
+    <corners android:radius="@dimen/eb_choice_card_radius" />
+
+    <solid android:color="@color/eb_white" />
+
+    <stroke
+        android:width="@dimen/eb_choice_card_border"
+        android:color="@color/color_primary" />
+
+</shape>

@@ -4,29 +4,30 @@
     android:id="@+id/dropdown_option_holder"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginStart="@dimen/dropdown_option_margin"
-    android:layout_marginTop="@dimen/medium_margin"
-    android:layout_marginEnd="@dimen/dropdown_option_margin"
+    android:layout_marginStart="@dimen/eb_dropdown_pill_margin_h"
+    android:layout_marginTop="@dimen/eb_dropdown_pill_gap"
+    android:layout_marginEnd="@dimen/eb_dropdown_pill_margin_h"
     android:background="@drawable/button_rounded_background"
     android:clickable="true"
     android:focusable="true"
     android:gravity="center_vertical"
     android:orientation="horizontal"
-    android:paddingHorizontal="@dimen/activity_margin"
-    android:paddingVertical="@dimen/normal_margin">
+    android:paddingHorizontal="@dimen/eb_dropdown_pill_padding_h"
+    android:paddingVertical="@dimen/eb_dropdown_pill_padding_v">
 
     <ImageView
         android:id="@+id/dropdown_option_icon"
-        android:layout_width="@dimen/new_conversation_icon_size"
-        android:layout_height="@dimen/new_conversation_icon_size"
+        android:layout_width="@dimen/eb_dropdown_pill_icon_size"
+        android:layout_height="@dimen/eb_dropdown_pill_icon_size"
         android:importantForAccessibility="no"
         tools:src="@drawable/ic_phone_vector" />
 
     <TextView
         android:id="@+id/dropdown_option_label"
+        style="@style/EB.Text.W700"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/activity_margin"
+        android:layout_marginStart="@dimen/eb_dropdown_pill_gap_icon"
         android:ellipsize="end"
         android:maxLines="1"
         android:textSize="@dimen/big_text_size"

@@ -434,9 +434,22 @@ class MainActivity : SimpleActivity() {
                     )
                 }
                 if (conv != null) {
+                    // the system Threads table's read flag can lag behind (or, if this app
+                    // isn't the default SMS app, never receive) the read/seen writes
+                    // markThreadMessagesRead() just made to the sms/mms tables directly. If
+                    // nothing that indicates an actual new message came in (snippet/date
+                    // unchanged), trust the read state we already know is correct instead of
+                    // letting this resync silently flip a just-read conversation back to
+                    // unread.
+                    val reconciled = if (conv.snippet == cachedConv.snippet && conv.date == cachedConv.date) {
+                        conv.copy(read = cachedConv.read, unreadCount = cachedConv.unreadCount)
+                    } else {
+                        conv
+                    }
+
                     // FIXME: Scheduled message date is being reset here. Conversations with
                     //  scheduled messages will have their original date.
-                    insertOrUpdateConversation(conv)
+                    insertOrUpdateConversation(reconciled)
                 }
             }
 

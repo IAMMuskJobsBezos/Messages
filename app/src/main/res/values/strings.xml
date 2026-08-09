@@ -31,13 +31,14 @@
     <string name="create_conversation_button" translatable="false">Create Message</string>
     <string name="to_label" translatable="false">To:</string>
     <string name="send_a_message" translatable="false">Send a message…</string>
-    <string name="send_button" translatable="false">SEND</string>
+    <string name="send_button" translatable="false">Send</string>
     <string name="view_contact" translatable="false">View contact</string>
     <string name="edit_contact" translatable="false">Edit contact</string>
     <string name="add_to_contacts" translatable="false">Add to contacts</string>
+    <string name="mark_as_unread" translatable="false">Mark as unread</string>
 
     <!-- Thread input mode area (Idle / Keyboard / Listening) -->
-    <string name="voice_to_text_button" translatable="false">Voice to text</string>
+    <string name="voice_to_text_button" translatable="false">Voice To Text</string>
     <string name="keyboard_button" translatable="false">Keyboard</string>
     <string name="voice_button" translatable="false">Voice</string>
     <string name="listening_speak_clearly" translatable="false">Listening… Speak clearly</string>

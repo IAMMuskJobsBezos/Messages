@@ -27,4 +27,16 @@
 
     <color name="eb_white">#FFFFFFFF</color>
 
+    <!-- Thread screen tokens (handoff: design_handoff_messages 2). Literal spec hexes rather
+         than the opacity-blend tokens above - the handoff lists these as their own named
+         swatches, and the blends don't land on the same value. -->
+    <!-- Lavender surface #ece1f2 - incoming bubble fill. -->
+    <color name="eb_lavender_surface">#FFECE1F2</color>
+    <!-- Composer #faf6fc - message-row/input-mode bar background. -->
+    <color name="eb_composer_bg">#FFFAF6FC</color>
+    <!-- Divider #eee2ee - title bar's bottom border. -->
+    <color name="eb_thread_divider">#FFEEE2EE</color>
+    <!-- Plum 700 #4a2c58 - composer field placeholder text (9.4:1 on the lavender field). -->
+    <color name="eb_plum_700">#FF4A2C58</color>
+
 </resources>

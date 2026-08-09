@@ -59,4 +59,62 @@
     <dimen name="eb_chip_gap">8dp</dimen>
     <dimen name="eb_chip_remove_size">18dp</dimen>
 
+    <!-- Thread screen tokens (handoff: design_handoff_messages 2), 1:1 px->dp per the file's
+         own established convention. -->
+
+    <!-- title bar: padding 8px 18px 14px, contact name 24/800. -->
+    <dimen name="eb_thread_titlebar_padding_top">8dp</dimen>
+    <dimen name="eb_thread_titlebar_padding_h">18dp</dimen>
+    <dimen name="eb_thread_titlebar_padding_bottom">14dp</dimen>
+    <dimen name="eb_thread_name_text">24sp</dimen>
+    <dimen name="eb_thread_overflow_icon_size">22dp</dimen>
+
+    <!-- message list: bubble radius 20px, tail corner 6px, padding 14px 16px, body 18/600,
+         timestamp 13/700. -->
+    <dimen name="eb_bubble_radius">20dp</dimen>
+    <dimen name="eb_bubble_tail_radius">6dp</dimen>
+    <dimen name="eb_bubble_padding_h">16dp</dimen>
+    <dimen name="eb_bubble_padding_v">14dp</dimen>
+    <dimen name="eb_bubble_text">18sp</dimen>
+    <dimen name="eb_bubble_timestamp_text">13sp</dimen>
+
+    <!-- composer: bar padding 14px 16px, gap 10px, field radius 999(pill) padding 14px 20px,
+         send circle 54px, send glyph 26px. -->
+    <dimen name="eb_composer_padding_h">16dp</dimen>
+    <dimen name="eb_composer_padding_v">14dp</dimen>
+    <dimen name="eb_composer_gap">10dp</dimen>
+    <dimen name="eb_composer_field_padding_h">20dp</dimen>
+    <dimen name="eb_composer_field_padding_v">14dp</dimen>
+    <dimen name="eb_send_button_size">54dp</dimen>
+    <dimen name="eb_send_icon_size">26dp</dimen>
+    <!-- Fixed corner radius for the composer field, not a pill radius - a GradientDrawable's
+         declared radius gets clamped to half the view's height whenever that's smaller, so a
+         literal 999px-style radius (see chip_rectangle_background) stays a full stadium cap at
+         any height, ballooning into an ever-bigger oval as typed text wraps to more lines.
+         27dp = half of eb_send_button_size, i.e. this still clamps down to a full pill at the
+         field's natural single-line height (it sits bottom-aligned with the send circle), but
+         stops growing past that once the field gets taller for a multi-line draft. -->
+    <dimen name="eb_composer_field_radius">27dp</dimen>
+
+    <!-- floating overflow menu: container padding 14px 22px gap 10px, pill margin 0 24px,
+         padding 11px 22px, icon 24px, icon-label gap 14px. -->
+    <dimen name="eb_dropdown_container_padding_top">14dp</dimen>
+    <dimen name="eb_dropdown_container_padding_h">22dp</dimen>
+    <dimen name="eb_dropdown_pill_gap">10dp</dimen>
+    <dimen name="eb_dropdown_pill_margin_h">24dp</dimen>
+    <dimen name="eb_dropdown_pill_padding_v">11dp</dimen>
+    <dimen name="eb_dropdown_pill_padding_h">22dp</dimen>
+    <dimen name="eb_dropdown_pill_icon_size">24dp</dimen>
+    <dimen name="eb_dropdown_pill_gap_icon">14dp</dimen>
+
+    <!-- input-choice cards: grid gap 16px, card radius 20px, border 2px, padding 18px 0,
+         icon-label gap 10px, icon 34px, label 18/700. -->
+    <dimen name="eb_choice_grid_gap">16dp</dimen>
+    <dimen name="eb_choice_card_radius">20dp</dimen>
+    <dimen name="eb_choice_card_border">2dp</dimen>
+    <dimen name="eb_choice_card_padding_v">18dp</dimen>
+    <dimen name="eb_choice_card_gap">10dp</dimen>
+    <dimen name="eb_choice_card_icon_size">34dp</dimen>
+    <dimen name="eb_choice_card_text">18sp</dimen>
+
 </resources>

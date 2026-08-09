@@ -15,9 +15,13 @@
             android:id="@+id/thread_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/color_primary"
+            android:background="@color/eb_white"
+            android:paddingStart="@dimen/eb_thread_titlebar_padding_h"
+            android:paddingTop="@dimen/eb_thread_titlebar_padding_top"
+            android:paddingEnd="@dimen/eb_thread_titlebar_padding_h"
+            android:paddingBottom="@dimen/eb_thread_titlebar_padding_bottom"
             app:menu="@menu/menu_thread"
-            app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
+            app:titleTextAppearance="@style/EB.Toolbar.Title.Thread" />
 
     </org.fossify.commons.views.MyAppBarLayout>
 
@@ -192,7 +196,8 @@
             android:layout_height="wrap_content"
             android:elevation="8dp"
             android:orientation="vertical"
-            android:paddingBottom="@dimen/medium_margin"
+            android:paddingTop="4dp"
+            android:paddingBottom="@dimen/eb_dropdown_container_padding_top"
             android:visibility="gone"
             app:layout_constraintTop_toTopOf="parent" />
 

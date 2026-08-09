@@ -34,6 +34,7 @@ import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.content.ContextCompat
 import androidx.core.content.res.ResourcesCompat
 import androidx.core.net.toUri
 import androidx.core.view.ViewCompat
@@ -270,10 +271,11 @@ class ThreadActivity : SimpleActivity() {
             markThreadMessagesRead(threadId)
         }
 
-        val bottomBarColor = getBottomBarColor()
-        binding.messageHolder.root.setBackgroundColor(bottomBarColor)
-        binding.shortCodeHolder.root.setBackgroundColor(bottomBarColor)
-        binding.inputModeHolder.root.setBackgroundColor(bottomBarColor)
+        // composer bar's own token, not the generic bottom-nav color - Screen 1/2/3's #faf6fc
+        val composerColor = ContextCompat.getColor(this, R.color.eb_composer_bg)
+        binding.messageHolder.root.setBackgroundColor(composerColor)
+        binding.shortCodeHolder.root.setBackgroundColor(composerColor)
+        binding.inputModeHolder.root.setBackgroundColor(composerColor)
     }
 
     override fun onPause() {
@@ -412,6 +414,11 @@ class ThreadActivity : SimpleActivity() {
                 }
             }
         }
+
+        addDropdownOption(org.fossify.commons.R.drawable.ic_mail_vector, getString(R.string.mark_as_unread)) {
+            markAsUnread()
+        }
+
         binding.threadHeaderDropdown.beVisible()
         binding.threadHeaderDropdownScrim.beVisible()
     }
@@ -882,20 +889,25 @@ class ThreadActivity : SimpleActivity() {
         binding.messageHolder.apply {
             val properPrimaryColor = getProperPrimaryColor()
 
-            // SEND button and the message field share the chips' rectangle style
+            // SEND circle - square-sized pill drawable clamps down to a perfect circle
             threadSendMessage.background = AppCompatResources.getDrawable(
                 this@ThreadActivity, R.drawable.chip_rectangle_background
             )
             threadSendMessage.background.applyColorFilter(properPrimaryColor)
-            threadSendMessage.setTextColor(properPrimaryColor.getContrastColor())
 
-            threadTypeMessage.background = AppCompatResources.getDrawable(
-                this@ThreadActivity, R.drawable.chip_rectangle_background
+            // field's lavender fill and fixed corner radius are baked into eb_bg_composer_field
+            // (XML default) - no runtime tinting needed there.
+            // updateTextColors() above sweeps this field's hint/text color too - reassert the
+            // spec's ink-on-lavender / plum-placeholder pair after it
+            threadTypeMessage.setTextColor(getProperTextColor())
+            threadTypeMessage.setHintTextColor(ContextCompat.getColor(this@ThreadActivity, R.color.eb_plum_700))
+
+            // the composer bar's own background, not the bottom-nav one - the top line blends
+            // into it either way
+            binding.messageHolder.root.setBackgroundColor(
+                ContextCompat.getColor(this@ThreadActivity, R.color.eb_composer_bg)
             )
-            threadTypeMessage.background.applyColorFilter(properPrimaryColor.adjustAlpha(0.25f))
-
-            // the top line blends into the bar's own light grey background
-            sendBarTopDivider.setBackgroundColor(getBottomBarColor())
+            sendBarTopDivider.setBackgroundColor(ContextCompat.getColor(this@ThreadActivity, R.color.eb_composer_bg))
 
             confirmManageContacts.applyColorFilter(textColor)
 
@@ -978,10 +990,12 @@ class ThreadActivity : SimpleActivity() {
         val properPrimaryColor = getProperPrimaryColor()
         val contrastColor = properPrimaryColor.getContrastColor()
 
-        // Idle row + the two small pills are outlined (transparent fill, primary-color stroke)
-        // rather than filled, so they don't add blocks of solid primary color everywhere - and
-        // it gives them somewhere to go (filled) as press feedback.
-        listOf(inputModeVoiceButton, inputModeKeyboardButton, inputModeVoicePill, inputModeListeningKeyboardPill).forEach {
+        // The two small pills are outlined (transparent fill, primary-color stroke) rather than
+        // filled, so they don't add blocks of solid primary color everywhere - and it gives them
+        // somewhere to go (filled) as press feedback. The idle row's choice cards are already
+        // white-fill/primary-stroke straight from their XML drawable - tinting the whole
+        // drawable here would tint that white fill too, so they're left alone.
+        listOf(inputModeVoicePill, inputModeListeningKeyboardPill).forEach {
             it.background.applyColorFilter(properPrimaryColor)
         }
         listOf(inputModeVoiceIcon, inputModeKeyboardIcon, inputModeVoicePillIcon, inputModeListeningKeyboardIcon).forEach {
@@ -1005,8 +1019,16 @@ class ThreadActivity : SimpleActivity() {
         inputModeStopButton.setOnClickListener { stopListening() }
 
         // Outlined by default, fills solid while actually pressed down - press feedback.
-        setupOutlineToFillPress(inputModeVoiceButton, inputModeVoiceIcon, inputModeVoiceLabel, properPrimaryColor, contrastColor)
-        setupOutlineToFillPress(inputModeKeyboardButton, inputModeKeyboardIcon, inputModeKeyboardLabel, properPrimaryColor, contrastColor)
+        setupOutlineToFillPress(
+            inputModeVoiceButton, inputModeVoiceIcon, inputModeVoiceLabel, properPrimaryColor, contrastColor,
+            outlineRes = R.drawable.eb_bg_thread_choice_card_outline, filledRes = R.drawable.eb_bg_thread_choice_card_filled,
+            tintOutlineFill = false
+        )
+        setupOutlineToFillPress(
+            inputModeKeyboardButton, inputModeKeyboardIcon, inputModeKeyboardLabel, properPrimaryColor, contrastColor,
+            outlineRes = R.drawable.eb_bg_thread_choice_card_outline, filledRes = R.drawable.eb_bg_thread_choice_card_filled,
+            tintOutlineFill = false
+        )
         setupOutlineToFillPress(
             inputModeVoicePill, inputModeVoicePillIcon, inputModeVoicePillLabel, properPrimaryColor, contrastColor,
             outlineRes = R.drawable.button_rounded_background_outline, filledRes = R.drawable.button_rounded_background
@@ -1053,7 +1075,12 @@ class ThreadActivity : SimpleActivity() {
         primaryColor: Int,
         contrastColor: Int,
         outlineRes: Int = R.drawable.button_rounded_rect_background,
-        filledRes: Int = R.drawable.button_rounded_rect_background_filled
+        filledRes: Int = R.drawable.button_rounded_rect_background_filled,
+        // The pills' outline drawable is transparent-fill/primary-stroke, so tinting the whole
+        // drawable only reinforces the stroke. The Screen 3 choice cards are opaque white-fill/
+        // primary-stroke - the same whole-drawable tint would dye that white fill primary too,
+        // so they skip it and rely on outlineRes's own baked-in colors instead.
+        tintOutlineFill: Boolean = true
     ) {
         button.setOnTouchListener { v, event ->
             when (event.action) {
@@ -1066,7 +1093,9 @@ class ThreadActivity : SimpleActivity() {
 
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
                     v.background = AppCompatResources.getDrawable(this, outlineRes)
-                    v.background.applyColorFilter(primaryColor)
+                    if (tintOutlineFill) {
+                        v.background.applyColorFilter(primaryColor)
+                    }
                     icon.applyColorFilter(primaryColor)
                     label.setTextColor(primaryColor)
                 }
@@ -1432,9 +1461,15 @@ class ThreadActivity : SimpleActivity() {
     }
 
     @SuppressLint("MissingPermission")
+    // Dual-SIM sending still needs to know which SIM a number belongs to, so this keeps
+    // populating availableSIMCards/currentSIMCardIndex for sendMessage() to read - it just no
+    // longer shows a manual picker icon/badge in the composer (removed for good, see
+    // layout_thread_send_message_holder.xml). Auto-detection via getProperSimIndex() is the
+    // only way a SIM gets chosen now.
     private fun setupSIMSelector() {
         val availableSIMs = subscriptionManagerCompat().activeSubscriptionInfoList ?: return
         if (availableSIMs.size > 1) {
+            availableSIMCards.clear()
             availableSIMs.forEachIndexed { index, subscriptionInfo ->
                 var label = subscriptionInfo.displayName?.toString() ?: ""
                 if (subscriptionInfo.number?.isNotEmpty() == true) {
@@ -1456,34 +1491,6 @@ class ThreadActivity : SimpleActivity() {
             }
 
             currentSIMCardIndex = getProperSimIndex(availableSIMs, numbers)
-            binding.messageHolder.threadSelectSimIcon.applyColorFilter(getProperTextColor())
-            binding.messageHolder.threadSelectSimIcon.beVisible()
-            binding.messageHolder.threadSelectSimNumber.beVisible()
-
-            if (availableSIMCards.isNotEmpty()) {
-                binding.messageHolder.threadSelectSimIcon.setOnClickListener {
-                    currentSIMCardIndex = (currentSIMCardIndex + 1) % availableSIMCards.size
-                    val currentSIMCard = availableSIMCards[currentSIMCardIndex]
-                    @SuppressLint("SetTextI18n")
-                    binding.messageHolder.threadSelectSimNumber.text = currentSIMCard.id.toString()
-                    val currentSubscriptionId = currentSIMCard.subscriptionId
-                    numbers.forEach {
-                        config.saveUseSIMIdAtNumber(it, currentSubscriptionId)
-                    }
-                    toast(currentSIMCard.label)
-                }
-            }
-
-            binding.messageHolder.threadSelectSimNumber.setTextColor(
-                getProperTextColor().getContrastColor()
-            )
-            try {
-                @SuppressLint("SetTextI18n")
-                binding.messageHolder.threadSelectSimNumber.text =
-                    (availableSIMCards[currentSIMCardIndex].id).toString()
-            } catch (e: Exception) {
-                showErrorToast(e)
-            }
         }
     }
 
@@ -1954,8 +1961,7 @@ class ThreadActivity : SimpleActivity() {
     }
 
     private fun updateMessageType() {
-        // the button always reads SEND, the SMS/MMS distinction only confuses here
-        binding.messageHolder.threadSendMessage.setText(R.string.send_button)
+        // no-op: the send button is an icon-only circle now, nothing to swap between SMS/MMS
     }
 
     private fun maybeSetupRecycleBinView() {

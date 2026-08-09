@@ -3,11 +3,11 @@
     android:shape="rectangle">
 
     <corners
-        android:bottomLeftRadius="0dp"
-        android:bottomRightRadius="@dimen/normal_margin"
-        android:topLeftRadius="@dimen/normal_margin"
-        android:topRightRadius="@dimen/normal_margin" />
+        android:bottomLeftRadius="@dimen/eb_bubble_tail_radius"
+        android:bottomRightRadius="@dimen/eb_bubble_radius"
+        android:topLeftRadius="@dimen/eb_bubble_radius"
+        android:topRightRadius="@dimen/eb_bubble_radius" />
 
-    <solid android:color="@color/activated_item_foreground" />
+    <solid android:color="@color/eb_lavender_surface" />
 
 </shape>

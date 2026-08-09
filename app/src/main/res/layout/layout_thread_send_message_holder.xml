@@ -30,55 +30,31 @@
 
     <org.fossify.commons.views.MyEditText
         android:id="@+id/thread_type_message"
+        style="@style/EB.Text.W600"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginStart="@dimen/normal_margin"
-        android:layout_marginTop="@dimen/medium_margin"
-        android:layout_marginEnd="@dimen/medium_margin"
-        android:layout_marginBottom="@dimen/medium_margin"
-        android:background="@drawable/chip_rectangle_background"
+        android:layout_marginStart="@dimen/eb_composer_padding_h"
+        android:layout_marginTop="@dimen/eb_composer_padding_v"
+        android:layout_marginEnd="@dimen/eb_composer_gap"
+        android:layout_marginBottom="@dimen/eb_composer_padding_v"
+        android:background="@drawable/eb_bg_composer_field"
         android:gravity="center_vertical"
         android:hint="@string/send_a_message"
         android:inputType="textCapSentences|textMultiLine"
         android:minHeight="@dimen/normal_icon_size"
         android:maxLines="8"
-        android:paddingHorizontal="@dimen/activity_margin"
-        android:paddingVertical="@dimen/normal_margin"
+        android:paddingHorizontal="@dimen/eb_composer_field_padding_h"
+        android:paddingVertical="@dimen/eb_composer_field_padding_v"
+        android:textColorHint="@color/eb_plum_700"
+        android:textSize="@dimen/eb_bubble_text"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/thread_select_sim_icon"
+        app:layout_constraintEnd_toStartOf="@id/thread_character_counter"
         app:layout_constraintStart_toStartOf="parent" />
 
-    <ImageView
-        android:id="@+id/thread_select_sim_icon"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:alpha="0.9"
-        android:background="?attr/selectableItemBackgroundBorderless"
-        android:paddingStart="@dimen/medium_margin"
-        android:paddingTop="@dimen/normal_margin"
-        android:paddingEnd="@dimen/medium_margin"
-        android:paddingBottom="@dimen/normal_margin"
-        android:src="@drawable/ic_sim_vector"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
-        app:layout_constraintEnd_toStartOf="@id/thread_character_counter"
-        app:layout_constraintTop_toTopOf="@+id/thread_type_message"
-        tools:visibility="visible" />
-
-    <TextView
-        android:id="@+id/thread_select_sim_number"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:gravity="center"
-        android:textSize="@dimen/normal_text_size"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/thread_select_sim_icon"
-        app:layout_constraintEnd_toEndOf="@id/thread_select_sim_icon"
-        app:layout_constraintStart_toStartOf="@id/thread_select_sim_icon"
-        app:layout_constraintTop_toTopOf="@id/thread_select_sim_icon"
-        tools:text="1"
-        tools:textColor="@color/dark_grey"
-        tools:visibility="visible" />
+    <!-- The SIM-picker icon/badge that used to sit here is gone for good - dual-SIM sending
+         still auto-picks the right SIM via getProperSimIndex(), it's just no longer a manual
+         toggle taking up composer space. The field's end constraint above goes straight to the
+         character counter now instead of routing through it. -->
 
     <org.fossify.commons.views.MyTextView
         android:id="@+id/thread_character_counter"
@@ -96,21 +72,17 @@
         tools:ignore="HardcodedText"
         tools:visibility="visible" />
 
-    <org.fossify.commons.views.MyButton
+    <ImageView
         android:id="@+id/thread_send_message"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="@dimen/normal_margin"
+        android:layout_width="@dimen/eb_send_button_size"
+        android:layout_height="@dimen/eb_send_button_size"
+        android:layout_marginEnd="@dimen/eb_composer_padding_h"
         android:alpha="0.8"
         android:background="@drawable/chip_rectangle_background"
         android:clickable="false"
-        android:contentDescription="@string/ok"
-        android:minWidth="0dp"
-        android:minHeight="0dp"
-        android:paddingHorizontal="@dimen/activity_margin"
-        android:paddingVertical="@dimen/normal_margin"
-        android:text="@string/send_button"
-        android:textSize="@dimen/big_text_size"
+        android:contentDescription="@string/send_button"
+        android:padding="14dp"
+        android:src="@drawable/ic_send_paperplane_vector"
         app:layout_constraintBottom_toBottomOf="@+id/thread_type_message"
         app:layout_constraintEnd_toEndOf="parent" />
 

@@ -426,10 +426,16 @@ fun Context.getConversations(
                     phoneNumbers.first()
                 ) else ""
             val isGroupConversation = phoneNumbers.size > 1
-            val read = cursor.getIntValue(Threads.READ) == 1
+            // Threads.READ is a derived/aggregate column the system recomputes off of
+            // sms/mms's own READ columns, and on some OEM telephony stacks that recompute can
+            // lag behind (or race with) the writes markThreadMessagesRead()/
+            // markThreadMessagesUnread() just made to those same tables. unreadMap counts
+            // those sms/mms READ columns directly, so it's the more reliable signal for
+            // whether a thread is actually unread - use it instead of trusting Threads.READ.
+            val unreadCount = unreadMap[id] ?: 0
+            val read = unreadCount == 0
             val archived =
                 if (archiveAvailable) cursor.getIntValue(Threads.ARCHIVED) == 1 else false
-            val unreadCount = if (!read) unreadMap[id] ?: 0 else 0
             val conversation = Conversation(
                 threadId = id,
                 snippet = snippet,

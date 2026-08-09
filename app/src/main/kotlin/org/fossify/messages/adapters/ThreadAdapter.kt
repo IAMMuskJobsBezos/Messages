@@ -13,6 +13,7 @@ import android.widget.LinearLayout
 import android.widget.RelativeLayout
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.constraintlayout.widget.ConstraintSet
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.drawable.toDrawable
 import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
@@ -38,7 +39,6 @@ import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.showErrorToast
 import org.fossify.commons.extensions.usableScreenSize
-import org.fossify.commons.helpers.FontHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
 import org.fossify.messages.R
@@ -265,10 +265,11 @@ class ThreadAdapter(
                 setLinkTextColor(activity.getProperPrimaryColor())
             }
 
+            // timestamp presentation only - content/format is untouched (out of scope)
             threadMessageLabel.apply {
                 beVisible()
                 text = "${message.senderName} | ${formatBubbleLabelTime(message)}"
-                setTextColor(textColor)
+                setTextColor(activity.getProperPrimaryColor())
             }
 
             threadMessageFailedOverlay.beGone()
@@ -299,7 +300,12 @@ class ThreadAdapter(
                 setLinkTextColor(contrastColor)
 
                 if (message.isScheduled) {
-                    typeface = Typeface.create(FontHelper.getTypeface(activity), Typeface.ITALIC)
+                    // italic variant of the same Poppins weight the style already put on this
+                    // view - FontHelper's typeface is the user's general font preference, not
+                    // ElderBerry's Poppins, so it can't be the base for this override
+                    typeface = Typeface.create(
+                        ResourcesCompat.getFont(activity, R.font.eb_poppins_semibold), Typeface.ITALIC
+                    )
                     val scheduledDrawable = AppCompatResources.getDrawable(activity, org.fossify.commons.R.drawable.ic_clock_vector)?.apply {
                         applyColorFilter(contrastColor)
                         val size = lineHeight
@@ -308,7 +314,7 @@ class ThreadAdapter(
 
                     setCompoundDrawables(null, null, scheduledDrawable, null)
                 } else {
-                    typeface = FontHelper.getTypeface(activity)
+                    // leave the style-set Poppins semibold (EB.Text.W600) alone
                     setCompoundDrawables(null, null, null, null)
                 }
             }
@@ -318,10 +324,11 @@ class ThreadAdapter(
             // Always visible in the same spot - failed vs. resolved only swaps the text, so it
             // never jumps position (the label used to disappear/reappear here, which read as
             // the timestamp "moving" once a retry succeeded).
+            // timestamp presentation only - content/format is untouched (out of scope)
             threadMessageLabel.apply {
                 beVisible()
                 text = if (isFailed) activity.getString(R.string.message_not_sent_touch_retry) else formatBubbleLabelTime(message)
-                setTextColor(textColor)
+                setTextColor(activity.getProperPrimaryColor())
                 updateLayoutParams<RelativeLayout.LayoutParams> {
                     removeRule(RelativeLayout.ALIGN_START)
                     addRule(RelativeLayout.ALIGN_PARENT_END)

@@ -29,4 +29,13 @@
         <item name="fontFamily">@font/eb_poppins_bold</item>
     </style>
 
+    <!-- Thread's contact name: 24/800 per the handoff, one size and one weight up from the
+         shared EB.Toolbar.Title above - kept separate rather than bent to fit. -->
+    <style name="EB.Toolbar.Title.Thread" parent="">
+        <item name="android:textSize">@dimen/eb_thread_name_text</item>
+        <item name="android:textColor">@color/eb_ink</item>
+        <item name="android:fontFamily">@font/eb_poppins_extrabold</item>
+        <item name="fontFamily">@font/eb_poppins_extrabold</item>
+    </style>
+
 </resources>
