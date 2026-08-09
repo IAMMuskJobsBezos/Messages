@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- ElderBerry palette for Messages. Colour only: no layout, size or spacing changes
+         hang off these. Values are the handoff spec's byzantium/ink pair, not copied from
+         the sibling apps' own eb_colors.xml (each app's ink shade differs slightly). -->
+
+    <color name="eb_accent">#FF6A3A7E</color>
+    <color name="eb_ink">#FF241030</color>
+
+    <!-- rgba(36,16,48,.62) - the accessibility floor: never go lighter than this for text
+         that carries information (read-state name/preview). -->
+    <color name="eb_ink_62">#9E241030</color>
+    <!-- rgba(36,16,48,.75) - secondary-but-legible UI text (search placeholder, "Back"). -->
+    <color name="eb_ink_75">#BF241030</color>
+    <!-- rgba(36,16,48,.1) - the deliberately-thickened 2px row/section separator. -->
+    <color name="eb_divider">#1A241030</color>
+
+    <!-- rgba(106,58,126,.08) - search bar pill fill. -->
+    <color name="eb_accent_08">#146A3A7E</color>
+    <!-- rgba(106,58,126,.12) - avatar fill, recipient chip fill. -->
+    <color name="eb_accent_12">#1F6A3A7E</color>
+    <!-- rgba(106,58,126,.2) - chip remove-button fill. -->
+    <color name="eb_accent_20">#336A3A7E</color>
+    <!-- color-mix(in srgb, #6a3a7e 40%, white) - Create button's no-recipient fill. -->
+    <color name="eb_accent_40_on_white">#FFC3B0CB</color>
+
+    <color name="eb_white">#FFFFFFFF</color>
+
+</resources>

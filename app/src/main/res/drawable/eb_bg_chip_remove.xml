@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- base shape for the chip's remove button; tinted to eb_accent_20 at runtime in
+     NewConversationActivity.refreshRecipientChips(), same applyColorFilter pattern as the
+     chip body itself. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <solid android:color="@color/color_primary" />
+</shape>

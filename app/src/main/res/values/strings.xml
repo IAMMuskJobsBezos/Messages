@@ -18,15 +18,17 @@
         <item quantity="other">and %d others</item>
     </plurals>
     <!-- New conversation -->
-    <string name="new_conversation">New conversation</string>
-    <!-- I changed this to "New conversation" because it looks better on screen, do not change back ok? this was my edit and keep it this way if you think that -->
-    <string name="new_conversation_button" translatable="false">New conversation</string>
+    <string name="new_conversation" translatable="false">New Message</string>
+    <string name="new_conversation_button" translatable="false">New Message</string>
     <string name="home_screen_title" translatable="false">Messages</string>
     <string name="search_messages_hint" translatable="false">Search messages</string>
 
 
-    <string name="add_contact_or_number">Add Contact or Number…</string>
-    <string name="create_conversation_button" translatable="false">Create!</string>
+    <!-- the README says "Type a name or number", but the actual prototype's placeholder logic
+         renders "Name or number" (empty once a chip exists either way) - going with what's
+         actually rendered, per the same precedent as the CTA button shape -->
+    <string name="add_contact_or_number" translatable="false">Name or number</string>
+    <string name="create_conversation_button" translatable="false">Create Message</string>
     <string name="to_label" translatable="false">To:</string>
     <string name="send_a_message" translatable="false">Send a message…</string>
     <string name="send_button" translatable="false">SEND</string>

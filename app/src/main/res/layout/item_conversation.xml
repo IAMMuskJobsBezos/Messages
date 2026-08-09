@@ -5,19 +5,17 @@
     android:id="@+id/conversation_frame"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginBottom="@dimen/tiny_margin"
     android:clickable="true"
     android:focusable="true"
     android:minHeight="@dimen/two_line_list_item_min_height"
-    android:paddingStart="@dimen/activity_margin"
-    android:paddingTop="@dimen/bigger_margin"
-    android:paddingEnd="@dimen/activity_margin"
-    android:paddingBottom="@dimen/bigger_margin">
+    android:paddingStart="@dimen/eb_row_padding_h"
+    android:paddingTop="@dimen/eb_row_padding_v"
+    android:paddingEnd="@dimen/eb_row_padding_h">
 
     <ImageView
         android:id="@+id/conversation_image"
-        android:layout_width="@dimen/list_icon_size_large"
-        android:layout_height="@dimen/list_icon_size_large"
+        android:layout_width="@dimen/eb_avatar_size"
+        android:layout_height="@dimen/eb_avatar_size"
         app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="@id/conversation_address"
@@ -27,16 +25,19 @@
         android:id="@+id/conversation_address"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="@dimen/activity_margin"
+        android:layout_marginStart="@dimen/eb_row_avatar_gap"
+        android:layout_marginEnd="@dimen/eb_row_end_gap"
         android:ellipsize="end"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:textAlignment="viewStart"
         android:textDirection="locale"
-        android:textSize="@dimen/list_primary_text_size"
+        android:textSize="@dimen/eb_text_body_lg"
         app:layout_constraintBottom_toTopOf="@id/conversation_body_short"
-        app:layout_constraintEnd_toStartOf="@id/unread_count_badge"
+        app:layout_constraintEnd_toStartOf="@id/pin_indicator"
         app:layout_constraintStart_toEndOf="@id/conversation_image"
         app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintVertical_chainStyle="packed"
         tools:text="John" />
 
     <org.fossify.commons.views.MyTextView
@@ -61,19 +62,21 @@
         android:id="@+id/conversation_body_short"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/smaller_margin"
-        android:layout_marginEnd="@dimen/activity_margin"
+        android:layout_marginTop="@dimen/eb_row_text_gap"
+        android:layout_marginEnd="@dimen/eb_row_end_gap"
         android:ellipsize="end"
+        android:includeFontPadding="false"
         android:maxLines="1"
         android:textAlignment="viewStart"
         android:textDirection="locale"
-        android:textSize="@dimen/normal_text_size"
+        android:textSize="@dimen/eb_text_label"
         app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@id/pin_indicator"
+        app:layout_constraintEnd_toStartOf="@id/unread_count_badge"
         app:layout_constraintStart_toEndOf="@id/draft_indicator"
         app:layout_constraintTop_toBottomOf="@id/conversation_address"
         tools:text="Hey buddy!" />
 
+    <!-- row 1, alongside the name -->
     <ImageView
         android:id="@+id/pin_indicator"
         android:layout_width="@dimen/small_icon_size"
@@ -82,35 +85,49 @@
         android:padding="@dimen/tiny_margin"
         android:src="@drawable/ic_pin_filled_vector"
         android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
+        app:layout_constraintBottom_toBottomOf="@id/conversation_address"
         app:layout_constraintEnd_toStartOf="@id/conversation_date"
-        app:layout_constraintTop_toTopOf="@id/conversation_body_short"
+        app:layout_constraintTop_toTopOf="@id/conversation_address"
         tools:visibility="visible" />
 
     <org.fossify.commons.views.MyTextView
         android:id="@+id/conversation_date"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:alpha="0.7"
         android:textAlignment="viewStart"
         android:textDirection="locale"
-        android:textSize="@dimen/list_tertiary_text_size"
-        app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="@id/conversation_body_short"
-        tools:text="13:30" />
-
-    <org.fossify.commons.views.MyTextView
-        android:id="@+id/unread_count_badge"
-        android:layout_width="@dimen/small_icon_size"
-        android:layout_height="@dimen/small_icon_size"
-        android:background="@drawable/circle_background"
-        android:gravity="center"
-        android:textSize="@dimen/list_tertiary_text_size"
-        android:visibility="gone"
+        android:textSize="@dimen/eb_text_caption"
         app:layout_constraintBottom_toBottomOf="@id/conversation_address"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintTop_toTopOf="@id/conversation_address"
-        tools:text="42"
+        tools:text="13:30" />
+
+    <!-- row 2, alongside the preview - plain dot by default (see setupBadgeCount's
+         SHOW_UNREAD_COUNT flag), numbered badge kept available behind that flag -->
+    <org.fossify.commons.views.MyTextView
+        android:id="@+id/unread_count_badge"
+        android:layout_width="@dimen/eb_dot_size"
+        android:layout_height="@dimen/eb_dot_size"
+        android:background="@drawable/circle_background"
+        android:gravity="center"
+        android:textSize="@dimen/eb_text_caption"
+        android:visibility="gone"
+        app:layout_constraintBottom_toBottomOf="@id/conversation_body_short"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="@id/conversation_body_short"
+        tools:text=""
         tools:visibility="visible" />
+
+    <!-- deliberately-thickened 2px row separator; sits below the row's own bottom-padding
+         equivalent (eb_row_padding_v), since the root no longer carries paddingBottom itself -->
+    <View
+        android:id="@+id/conversation_divider"
+        android:layout_width="0dp"
+        android:layout_height="@dimen/eb_separator_height"
+        android:layout_marginTop="@dimen/eb_row_padding_v"
+        android:background="@color/eb_divider"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/conversation_body_short" />
 </androidx.constraintlayout.widget.ConstraintLayout>

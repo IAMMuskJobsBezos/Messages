@@ -148,4 +148,9 @@ class Config(context: Context) : BaseConfig(context) {
         get() = prefs.getBoolean(KEEP_CONVERSATIONS_ARCHIVED, false)
         set(keepConversationsArchived) = prefs.edit()
             .putBoolean(KEEP_CONVERSATIONS_ARCHIVED, keepConversationsArchived).apply()
+
+    // prefs is protected on BaseConfig, so these live here rather than on ElderBerryTheme itself.
+    fun applyElderBerryTheme() = ElderBerryTheme.apply(context, this, prefs)
+
+    fun revertElderBerryTheme() = ElderBerryTheme.revert(this, prefs)
 }

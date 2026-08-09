@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Poppins, per the handoff spec. Routed through these three styles rather than set
+         directly on views, so the family is a one-place swap if that ever changes. -->
+    <style name="EB.Text.W600" parent="">
+        <item name="android:fontFamily">@font/eb_poppins_semibold</item>
+        <item name="fontFamily">@font/eb_poppins_semibold</item>
+    </style>
+
+    <style name="EB.Text.W700" parent="">
+        <item name="android:fontFamily">@font/eb_poppins_bold</item>
+        <item name="fontFamily">@font/eb_poppins_bold</item>
+    </style>
+
+    <style name="EB.Text.W800" parent="">
+        <item name="android:fontFamily">@font/eb_poppins_extrabold</item>
+        <item name="fontFamily">@font/eb_poppins_extrabold</item>
+    </style>
+
+    <!-- New Message's header is Content, not Chrome (see CLAUDE.md's two-layer system) - a
+         plain white/ink title matching Home's, not a byzantium toolbar bar. Overrides
+         Commons' AppTheme.ActionBar.TitleTextStyle, which only sets size and otherwise
+         inherits the toolbar's white-on-color default. -->
+    <style name="EB.Toolbar.Title" parent="">
+        <item name="android:textSize">@dimen/eb_text_title</item>
+        <item name="android:textColor">@color/eb_ink</item>
+        <item name="android:fontFamily">@font/eb_poppins_bold</item>
+        <item name="fontFamily">@font/eb_poppins_bold</item>
+    </style>
+
+</resources>

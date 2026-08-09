@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Static text-size tokens for XML-declared views (headers, CTA labels). The dynamic
+         per-row sizes (name/preview/timestamp) scale off the user's font-size preference at
+         runtime in BaseConversationsAdapter instead of using these. -->
+    <dimen name="eb_text_title">23sp</dimen>
+    <dimen name="eb_text_body_lg">19sp</dimen>
+    <dimen name="eb_text_label">15sp</dimen>
+    <dimen name="eb_text_caption">13sp</dimen>
+
+    <!-- spec's own CSS says 50px, but at that size the rendered avatar reads noticeably
+         smaller than the target screenshot next to the now-larger Poppins name/preview text -
+         bumped by eye to match. -->
+    <dimen name="eb_avatar_size">56dp</dimen>
+    <!-- 44px avatar used on the New Message contact list / phone-suggestion row (the prototype
+         renders these smaller than Home's 50px ones, despite the README calling it "the same
+         avatar treatment as Home" - following the actual rendered prototype, per precedent). -->
+    <dimen name="eb_avatar_size_sm">44dp</dimen>
+    <dimen name="eb_separator_height">2dp</dimen>
+    <dimen name="eb_dot_size">12dp</dimen>
+
+    <!-- Home row geometry, taken directly from the spec's own numbers rather than reused
+         from Fossify's generic activity_margin/bigger_margin (which were only ever
+         approximations): list padding (18px) + row padding (4px) flattened into one inset,
+         row padding (16px) top/bottom, the row's flex gap (14px) between avatar and text
+         column, and its inner gap (8px) between name/time and preview/dot. -->
+    <dimen name="eb_row_padding_h">22dp</dimen>
+    <dimen name="eb_row_padding_v">16dp</dimen>
+    <dimen name="eb_row_avatar_gap">14dp</dimen>
+    <dimen name="eb_row_end_gap">8dp</dimen>
+    <!-- gap between the name row and the preview row - spec's flex column gap is 2px, much
+         tighter than the generic smaller_margin this used to borrow. -->
+    <dimen name="eb_row_text_gap">2dp</dimen>
+
+    <!-- header padding: 26px 18px 6px, deliberately top-heavy so the title sits close above
+         the search bar instead of centered in a toolbar-height box. -->
+    <dimen name="eb_header_padding_top">26dp</dimen>
+    <dimen name="eb_header_padding_h">18dp</dimen>
+    <dimen name="eb_header_padding_bottom">6dp</dimen>
+    <!-- SHOW_UNREAD_COUNT_BADGE fallback size; dot lost the A/B test but the numbered path
+         is kept working behind that flag. -->
+    <dimen name="eb_badge_size">22dp</dimen>
+
+    <!-- CTA pill icon (New Message / Create Message) - the handoff's 26px bigMessageIcon,
+         kept separate from the shared new_conversation_icon_size so out-of-scope thread-view
+         icons aren't touched. -->
+    <dimen name="eb_cta_icon_size">26dp</dimen>
+    <!-- CTA pill padding: 10px 12px exactly, on both New Message and Create Message, so
+         they're the same height per spec. -->
+    <dimen name="eb_cta_padding_v">10dp</dimen>
+    <dimen name="eb_cta_padding_h">12dp</dimen>
+
+    <!-- recipient chip: padding 6px 6px 6px 12px, 8px gap to the remove button, 18px
+         remove-button circle. -->
+    <dimen name="eb_chip_padding_v">6dp</dimen>
+    <dimen name="eb_chip_padding_start">12dp</dimen>
+    <dimen name="eb_chip_padding_end">6dp</dimen>
+    <dimen name="eb_chip_gap">8dp</dimen>
+    <dimen name="eb_chip_remove_size">18dp</dimen>
+
+</resources>

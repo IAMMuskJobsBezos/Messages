@@ -7,6 +7,9 @@ import android.util.TypedValue
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.updateLayoutParams
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
@@ -18,14 +21,15 @@ import org.fossify.commons.extensions.formatDateOrTime
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.setupViewBackground
-import org.fossify.commons.helpers.FontHelper
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.helpers.ensureBackgroundThread
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
 import org.fossify.messages.databinding.ItemConversationBinding
 import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.getAllDrafts
+import org.fossify.messages.extensions.getInitialsAvatar
 import org.fossify.messages.models.Conversation
 
 @Suppress("LeakingThis")
@@ -46,6 +50,16 @@ abstract class BaseConversationsAdapter(
     private var drafts = HashMap<Long, String>()
 
     private var recyclerViewState: Parcelable? = null
+
+    // rgba(36,16,48,.62) - the read-state half of the weight+color pair; the unread half
+    // reuses the existing textColor/properPrimaryColor properties, which already resolve to
+    // the ElderBerry palette.
+    private val ebInk62 = ContextCompat.getColor(activity, R.color.eb_ink_62)
+    private val poppinsSemiBold = ResourcesCompat.getFont(activity, R.font.eb_poppins_semibold)!!
+    private val poppinsBold = ResourcesCompat.getFont(activity, R.font.eb_poppins_bold)!!
+    private val avatarDiameterPx = activity.resources.getDimensionPixelSize(R.dimen.eb_avatar_size)
+    private val dotSizePx = activity.resources.getDimensionPixelSize(R.dimen.eb_dot_size)
+    private val badgeSizePx = activity.resources.getDimensionPixelSize(R.dimen.eb_badge_size)
 
     init {
         setupDragListener(true)
@@ -156,12 +170,12 @@ abstract class BaseConversationsAdapter(
 
             conversationAddress.apply {
                 text = conversation.title
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.27f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * NAME_SIZE_RATIO)
             }
 
             conversationBodyShort.apply {
                 text = smsDraft ?: conversation.snippet
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.95f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * PREVIEW_SIZE_RATIO)
             }
 
             conversationDate.apply {
@@ -171,33 +185,44 @@ abstract class BaseConversationsAdapter(
                     showCurrentYear = false
                 )
 
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 0.85f)
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * TIMESTAMP_SIZE_RATIO)
             }
 
+            // read/unread signal is a weight+color pair, kept together on both name and
+            // preview: 700 Poppins Bold+ink when unread, 600 Poppins SemiBold+ink_62 when read.
+            // The timestamp is spec'd as always-semibold regardless of read state - only its
+            // colour follows the pair (byzantium unread, ink_62 read).
             val isUnread = !conversation.read
-            val style = if (isUnread) {
-                conversationBodyShort.alpha = 1f
-                if (conversation.isScheduled) Typeface.BOLD_ITALIC else Typeface.BOLD
+            val baseTypeface = if (isUnread) poppinsBold else poppinsSemiBold
+            val style = if (conversation.isScheduled) {
+                Typeface.create(baseTypeface, Typeface.ITALIC)
             } else {
-                conversationBodyShort.alpha = 0.7f
-                if (conversation.isScheduled) Typeface.ITALIC else Typeface.NORMAL
+                baseTypeface
             }
-            val customTypeface = FontHelper.getTypeface(activity)
-            conversationAddress.setTypeface(customTypeface, style)
-            conversationBodyShort.setTypeface(customTypeface, style)
-            conversationDate.setTypeface(customTypeface, style)
+            val dateStyle = if (conversation.isScheduled) {
+                Typeface.create(poppinsSemiBold, Typeface.ITALIC)
+            } else {
+                poppinsSemiBold
+            }
+            // the name's colour never changes with read state - only its weight does (bold vs
+            // semibold, set above via style). Only the preview and timestamp swap between full
+            // ink and the muted ink_62 gray, and they swap together so they always match.
+            val previewColor = if (isUnread) textColor else ebInk62
+            val timestampColor = if (isUnread) properPrimaryColor else ebInk62
 
-            arrayListOf(conversationAddress, conversationBodyShort, conversationDate).forEach {
-                it.setTextColor(textColor)
-            }
+            conversationAddress.typeface = style
+            conversationBodyShort.typeface = style
+            conversationDate.typeface = dateStyle
+
+            conversationAddress.setTextColor(textColor)
+            conversationBodyShort.setTextColor(previewColor)
+            conversationDate.setTextColor(timestampColor)
 
             setupBadgeCount(unreadCountBadge, isUnread, conversation.unreadCount)
-            // at group conversations we use an icon as the placeholder, not any letter
-            val placeholder = if (conversation.isGroupConversation) {
-                SimpleContactsHelper(activity).getColoredGroupIcon(conversation.title)
-            } else {
-                null
-            }
+
+            // every avatar is the same brand colour, not Commons' per-contact hash palette -
+            // used for both 1:1 and group conversations so the row treatment stays consistent
+            val placeholder = activity.getInitialsAvatar(conversation.title, avatarDiameterPx)
 
             SimpleContactsHelper(activity).loadContactImage(
                 path = conversation.photoUri,
@@ -212,12 +237,20 @@ abstract class BaseConversationsAdapter(
         view.apply {
             beVisibleIf(isUnread)
             if (isUnread) {
-                text = when {
-                    count > MAX_UNREAD_BADGE_COUNT -> "$MAX_UNREAD_BADGE_COUNT+"
-                    count == 0 -> ""
-                    else -> count.toString()
+                // the numbered badge lost the A/B test; dot is the default. Flip
+                // SHOW_UNREAD_COUNT_BADGE to bring the number back if it's ever needed again.
+                if (SHOW_UNREAD_COUNT_BADGE) {
+                    updateLayoutParams<ViewGroup.LayoutParams> { width = badgeSizePx; height = badgeSizePx }
+                    text = when {
+                        count > MAX_UNREAD_BADGE_COUNT -> "$MAX_UNREAD_BADGE_COUNT+"
+                        count == 0 -> ""
+                        else -> count.toString()
+                    }
+                    setTextColor(properPrimaryColor.getContrastColor())
+                } else {
+                    updateLayoutParams<ViewGroup.LayoutParams> { width = dotSizePx; height = dotSizePx }
+                    text = ""
                 }
-                setTextColor(properPrimaryColor.getContrastColor())
                 background?.applyColorFilter(properPrimaryColor)
             }
         }
@@ -245,5 +278,16 @@ abstract class BaseConversationsAdapter(
 
     companion object {
         private const val MAX_UNREAD_BADGE_COUNT = 99
+
+        // dot beat the numbered badge in the A/B test; flip this to bring the number back
+        private const val SHOW_UNREAD_COUNT_BADGE = false
+
+        // fontSize is Fossify's user-adjustable base (16sp at the default "Medium" setting -
+        // see Commons' getTextSize()/bigger_text_size). These ratios land the spec's exact
+        // 19/15/13px name/preview/timestamp sizes at that default, and keep scaling
+        // proportionally at other font-size settings.
+        private const val NAME_SIZE_RATIO = 19f / 16f
+        private const val PREVIEW_SIZE_RATIO = 15f / 16f
+        private const val TIMESTAMP_SIZE_RATIO = 13f / 16f
     }
 }

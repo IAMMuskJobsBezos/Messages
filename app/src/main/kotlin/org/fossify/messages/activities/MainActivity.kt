@@ -12,6 +12,8 @@ import android.os.Bundle
 import android.provider.Telephony
 import android.text.TextUtils
 import android.util.TypedValue
+import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
 import android.view.ViewGroup
 import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.view.ViewCompat
@@ -176,7 +178,6 @@ class MainActivity : SimpleActivity() {
 
         updateTextColors(binding.mainCoordinator)
         binding.searchHolder.setBackgroundColor(getProperBackgroundColor())
-        binding.conversationsTopDivider.setBackgroundColor(getProperTextColor().adjustAlpha(0.4f))
 
         val properPrimaryColor = getProperPrimaryColor()
         binding.noConversationsPlaceholder2.setTextColor(properPrimaryColor)
@@ -264,6 +265,29 @@ class MainActivity : SimpleActivity() {
 
     private fun updateMenuColors() {
         binding.mainMenu.updateColors()
+
+        // MySearchMenu.updateColors() re-tints the pill with getProperPrimaryColor()@LOWER_ALPHA
+        // (.25) and colors its icon/hint off a generic light/dark contrast check - the spec
+        // wants an exact rgba(106,58,126,.08) fill with rgba(36,16,48,.75) icon/hint/15px
+        // Poppins SemiBold text, so it's overridden here right after.
+        val searchBinding = binding.mainMenu.binding
+        val searchFillColor = ContextCompat.getColor(this, R.color.eb_accent_08)
+        val searchMutedColor = ContextCompat.getColor(this, R.color.eb_ink_75)
+        // a fresh GradientDrawable, not a colorFilter on the XML drawable: that drawable's
+        // constant state is shared with Commons' own updateColors() call just above, and
+        // mutate()+setColorFilter on top of it was silently not sticking (rendered plain white)
+        searchBinding.toolbarContainer.background = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = 999f
+            setColor(searchFillColor)
+        }
+        searchBinding.topToolbarSearchIcon.applyColorFilter(searchMutedColor)
+        searchBinding.topToolbarSearch.apply {
+            setTextColor(getProperTextColor())
+            setHintTextColor(searchMutedColor)
+            typeface = ResourcesCompat.getFont(this@MainActivity, R.font.eb_poppins_semibold)
+            setTextSize(TypedValue.COMPLEX_UNIT_PX, resources.getDimension(R.dimen.eb_text_label))
+        }
     }
 
     private fun loadMessages() {
@@ -444,7 +468,9 @@ class MainActivity : SimpleActivity() {
             )
 
             binding.conversationsList.adapter = currAdapter
-            binding.conversationsList.addDividerIfNeeded()
+            // no addDividerIfNeeded() here: item_conversation.xml already draws its own inset
+            // 2px eb_divider row separator - the default decoration on top of it was a second,
+            // thinner, full-bleed line duplicating it
 
             if (areSystemAnimationsEnabled) {
                 binding.conversationsList.scheduleLayoutAnimation()

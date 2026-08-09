@@ -1,5 +1,6 @@
 package org.fossify.messages
 
+import android.content.res.Configuration
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Handler
@@ -9,6 +10,7 @@ import org.fossify.commons.FossifyApp
 import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.helpers.PERMISSION_READ_CONTACTS
 import org.fossify.commons.helpers.ensureBackgroundThread
+import org.fossify.messages.extensions.config
 import org.fossify.messages.extensions.rescheduleAllScheduledMessages
 import org.fossify.messages.helpers.MessagingCache
 
@@ -17,6 +19,7 @@ class App : FossifyApp() {
 
     override fun onCreate() {
         super.onCreate()
+        config.applyElderBerryTheme()
         if (hasPermission(PERMISSION_READ_CONTACTS)) {
             listOf(
                 ContactsContract.Contacts.CONTENT_URI,
@@ -33,6 +36,12 @@ class App : FossifyApp() {
         ensureBackgroundThread {
             rescheduleAllScheduledMessages()
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        // Re-resolve the palette so a light/dark switch is picked up without a relaunch.
+        config.applyElderBerryTheme()
     }
 
     private val contactsObserver = object : ContentObserver(Handler(Looper.getMainLooper())) {

@@ -6,6 +6,7 @@ import android.view.Menu
 import android.view.View
 import android.view.ViewGroup
 import androidx.constraintlayout.widget.ConstraintLayout
+import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.updateLayoutParams
 import com.bumptech.glide.Glide
 import org.fossify.commons.adapters.MyRecyclerViewAdapter
@@ -15,7 +16,9 @@ import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.helpers.SimpleContactsHelper
 import org.fossify.commons.models.SimpleContact
 import org.fossify.commons.views.MyRecyclerView
+import org.fossify.messages.R
 import org.fossify.messages.activities.SimpleActivity
+import org.fossify.messages.extensions.getInitialsAvatar
 
 class ContactsAdapter(
     activity: SimpleActivity,
@@ -25,6 +28,12 @@ class ContactsAdapter(
     itemClick: (Any) -> Unit
 ) : MyRecyclerViewAdapter(activity, recyclerView, itemClick) {
     private var fontSize = activity.getTextSize()
+    private val poppinsBold = ResourcesCompat.getFont(activity, R.font.eb_poppins_bold)!!
+    private val avatarDiameterPx = activity.resources.getDimensionPixelSize(R.dimen.eb_avatar_size_sm)
+
+    // fontSize is 16sp at Fossify's default "Medium" setting (see BaseConversationsAdapter);
+    // this ratio lands the spec's exact 19px contact-name size at that default.
+    private val nameSizeRatio = 19f / 16f
 
     override fun getActionMenuId() = 0
 
@@ -80,7 +89,8 @@ class ContactsAdapter(
             itemContactName.apply {
                 text = contact.name
                 setTextColor(textColor)
-                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * 1.27f)
+                typeface = poppinsBold
+                setTextSize(TypedValue.COMPLEX_UNIT_PX, fontSize * nameSizeRatio)
             }
 
             itemContactNumber.apply {
@@ -92,10 +102,9 @@ class ContactsAdapter(
                 }
             }
 
-            val iconSize = activity.resources.getDimensionPixelSize(org.fossify.commons.R.dimen.list_icon_size_large)
             itemContactImage.updateLayoutParams<ViewGroup.LayoutParams> {
-                width = iconSize
-                height = iconSize
+                width = avatarDiameterPx
+                height = avatarDiameterPx
             }
 
             if (!showNumbers) {
@@ -110,7 +119,13 @@ class ContactsAdapter(
                 }
             }
 
-            SimpleContactsHelper(activity).loadContactImage(contact.photoUri, itemContactImage, contact.name)
+            val placeholder = activity.getInitialsAvatar(contact.name, avatarDiameterPx)
+            SimpleContactsHelper(activity).loadContactImage(
+                path = contact.photoUri,
+                imageView = itemContactImage,
+                placeholderName = contact.name,
+                placeholderImage = placeholder
+            )
         }
     }
 

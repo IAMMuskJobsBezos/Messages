@@ -1,17 +1,17 @@
 package org.fossify.messages.activities
 
 import android.content.Intent
+import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.WindowManager
 import android.view.inputmethod.EditorInfo
 import android.widget.Toast
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.content.ContextCompat
 import com.google.gson.Gson
 import com.google.gson.reflect.TypeToken
 import com.reddit.indicatorfastscroll.FastScrollItemIndicator
-import org.fossify.commons.extensions.adjustAlpha
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.areSystemAnimationsEnabled
 import org.fossify.commons.extensions.beGone
@@ -20,9 +20,9 @@ import org.fossify.commons.extensions.beVisibleIf
 import org.fossify.commons.extensions.getColorStateList
 import org.fossify.commons.extensions.getContrastColor
 import org.fossify.commons.extensions.getMyContactsCursor
+import org.fossify.commons.extensions.getProperBackgroundColor
 import org.fossify.commons.extensions.getProperPrimaryColor
 import org.fossify.commons.extensions.getProperTextColor
-import org.fossify.commons.extensions.getTextSize
 import org.fossify.commons.extensions.hasPermission
 import org.fossify.commons.extensions.hideKeyboard
 import org.fossify.commons.extensions.isVisible
@@ -87,20 +87,14 @@ class NewConversationActivity : SimpleActivity() {
         updateTextColors(binding.newConversationHolder)
 
         setupEdgeToEdge(padBottomImeAndSystem = listOf(binding.contactsList))
-        setupMaterialScrollListener(
-            scrollingView = binding.contactsList,
-            topAppBar = binding.newConversationAppbar
-        )
+        // deliberately no setupMaterialScrollListener: it animates the app bar to
+        // getColoredMaterialStatusBarColor() (byzantium) on any scroll offset off zero, which
+        // fights the Content-style white header this screen is supposed to keep permanently -
+        // see EdgeToEdgeActivity.scrollingChanged/animateTopBarColors upstream
 
         window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE)
         binding.newConversationAddress.requestFocus()
-
-        // the To: section lines carry meaning, make them a notch stronger than the stock divider
-        val strongDividerColor = getProperTextColor().adjustAlpha(0.4f)
-        binding.toSectionTopDivider.setBackgroundColor(strongDividerColor)
-        binding.numberSuggestionDivider.setBackgroundColor(strongDividerColor)
-        binding.addContactDivider.setBackgroundColor(strongDividerColor)
-        binding.newConversationAddressUnderline.setBackgroundColor(strongDividerColor)
+        // the To: section's separators are the spec's 2px/eb_divider, set directly in XML now
 
         // picked recipients survive activity recreation
         savedInstanceState?.getString(PICKED_RECIPIENTS)?.let { json ->
@@ -122,19 +116,26 @@ class NewConversationActivity : SimpleActivity() {
 
     override fun onResume() {
         super.onResume()
-        setupTopAppBar(binding.newConversationAppbar, NavigationIcon.None)
+        // explicit topBarColor, not the getRequiredTopBarColor() default: that one still reads
+        // live scroll offset, and updateTopBarColors derives the title's contrast color from
+        // whatever it's given - pinning it to our white background keeps the title a stable
+        // black/ink on every call instead of drifting with scroll state
+        setupTopAppBar(binding.newConversationAppbar, NavigationIcon.None, topBarColor = getProperBackgroundColor())
+        // updateTopBarColors (called above) sets the title to a generic dark-grey contrast
+        // colour, not our ink - override it to match Home's title exactly
+        binding.newConversationToolbar.setTitleTextColor(getProperTextColor())
         binding.noContactsPlaceholder2.setTextColor(getProperPrimaryColor())
         binding.noContactsPlaceholder2.underlineText()
 
-        val properPrimaryColor = getProperPrimaryColor()
         binding.newConversationCreate.apply {
             background = AppCompatResources.getDrawable(
                 this@NewConversationActivity, R.drawable.button_rounded_background
             )
-            background.applyColorFilter(properPrimaryColor)
             setOnClickListener { createConversation() }
         }
-        binding.newConversationCreateText.setTextColor(properPrimaryColor.getContrastColor())
+        // icon and label stay white in both fill states - only the fill itself changes
+        binding.newConversationCreateText.setTextColor(Color.WHITE)
+        binding.newConversationCreateIcon.applyColorFilter(Color.WHITE)
         updateCreateButtonState()
     }
 
@@ -150,18 +151,18 @@ class NewConversationActivity : SimpleActivity() {
             val looksLikeNumber = searchString.length > 2 && searchString.none { it.isLetter() }
             binding.numberSuggestion.beVisibleIf(looksLikeNumber)
             binding.numberSuggestionDivider.beVisibleIf(looksLikeNumber)
-            binding.numberSuggestionText.text = searchString
+            binding.numberSuggestionText.text = formatPhoneProgressive(searchString)
 
             filterContactsAndSetup(searchString)
         }
 
-        // suggestion row mirrors the contact rows: primary circle with a white plus
+        // suggestion row uses the same light avatar treatment as the contact rows below it,
+        // not a solid-fill/white-plus mini-FAB look
         val suggestionPrimaryColor = getProperPrimaryColor()
-        binding.numberSuggestionIcon.background.applyColorFilter(suggestionPrimaryColor)
-        binding.numberSuggestionIcon.applyColorFilter(suggestionPrimaryColor.getContrastColor())
-        binding.numberSuggestionText.setTextSize(
-            TypedValue.COMPLEX_UNIT_PX, getTextSize() * 1.27f
+        binding.numberSuggestionIcon.background.applyColorFilter(
+            ContextCompat.getColor(this, R.color.eb_accent_12)
         )
+        binding.numberSuggestionIcon.applyColorFilter(suggestionPrimaryColor)
         binding.numberSuggestion.setOnClickListener {
             addTypedNumber()
         }
@@ -263,7 +264,20 @@ class NewConversationActivity : SimpleActivity() {
             return
         }
 
-        addRecipient(number, number)
+        // the chip label is the pretty-printed number; the actual SMS address (the map key)
+        // stays as typed, unformatted
+        val label = formatPhoneProgressive(number).ifEmpty { number }
+        addRecipient(number, label)
+    }
+
+    // progressive phone formatting: <=3 digits raw, 4-6 "(xxx) xxxx", 7+ "(xxx) xxx-xxxx"
+    private fun formatPhoneProgressive(raw: String): String {
+        val digits = raw.filter { it.isDigit() }
+        return when {
+            digits.length <= 3 -> digits
+            digits.length <= 6 -> "(${digits.take(3)}) ${digits.substring(3)}"
+            else -> "(${digits.take(3)}) ${digits.substring(3, 6)}-${digits.substring(6).take(4)}"
+        }
     }
 
     private fun addRecipient(number: String, name: String) {
@@ -286,16 +300,19 @@ class NewConversationActivity : SimpleActivity() {
             chipHolder.removeViewAt(0)
         }
 
+        // light byzantium-12% fill with byzantium text, not solid-with-white-text
+        val chipFillColor = ContextCompat.getColor(this, R.color.eb_accent_12)
+        val chipRemoveFillColor = ContextCompat.getColor(this, R.color.eb_accent_20)
         val properPrimaryColor = getProperPrimaryColor()
-        val contrastColor = properPrimaryColor.getContrastColor()
         var index = 0
         selectedRecipients.forEach { (number, name) ->
             val chipBinding = ItemRecipientChipBinding.inflate(layoutInflater)
             chipBinding.apply {
-                root.background.applyColorFilter(properPrimaryColor)
+                root.background.applyColorFilter(chipFillColor)
                 recipientChipName.text = name
-                recipientChipName.setTextColor(contrastColor)
-                recipientChipRemove.applyColorFilter(contrastColor)
+                recipientChipName.setTextColor(properPrimaryColor)
+                recipientChipRemove.background.applyColorFilter(chipRemoveFillColor)
+                recipientChipRemove.applyColorFilter(properPrimaryColor)
                 // pressing anywhere on the chip removes it
                 root.setOnClickListener {
                     removeRecipient(number)
@@ -318,10 +335,16 @@ class NewConversationActivity : SimpleActivity() {
     }
 
     private fun updateCreateButtonState() {
-        val enabled = selectedRecipients.isNotEmpty()
-        binding.newConversationCreate.isEnabled = enabled
-        // keep the disabled state clearly readable for old eyes
-        binding.newConversationCreate.alpha = if (enabled) 1f else 0.8f
+        val hasRecipients = selectedRecipients.isNotEmpty()
+        binding.newConversationCreate.isEnabled = hasRecipients
+        // fill is the only thing that changes with state - icon/label stay full-white,
+        // never grayed out, so the button never reads as disabled-illegible
+        val fillColor = if (hasRecipients) {
+            getProperPrimaryColor()
+        } else {
+            ContextCompat.getColor(this, R.color.eb_accent_40_on_white)
+        }
+        binding.newConversationCreate.background.applyColorFilter(fillColor)
     }
 
     private fun createConversation() {

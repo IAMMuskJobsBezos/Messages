@@ -15,9 +15,9 @@
             android:id="@+id/new_conversation_toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/color_primary"
+            android:background="@android:color/transparent"
             app:title="@string/new_conversation"
-            app:titleTextAppearance="@style/AppTheme.ActionBar.TitleTextStyle" />
+            app:titleTextAppearance="@style/EB.Toolbar.Title" />
 
     </org.fossify.commons.views.MyAppBarLayout>
 
@@ -39,100 +39,91 @@
             android:id="@+id/new_conversation_create"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/activity_margin"
+            android:layout_marginStart="@dimen/eb_row_padding_h"
             android:layout_marginTop="@dimen/medium_margin"
-            android:layout_marginEnd="@dimen/activity_margin"
+            android:layout_marginEnd="@dimen/eb_row_padding_h"
             android:layout_marginBottom="@dimen/big_margin"
             android:background="@drawable/button_rounded_background"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center"
             android:orientation="horizontal"
-            android:paddingHorizontal="@dimen/activity_margin"
-            android:paddingVertical="@dimen/normal_margin">
+            android:paddingHorizontal="@dimen/eb_cta_padding_h"
+            android:paddingVertical="@dimen/eb_cta_padding_v">
+
+            <ImageView
+                android:id="@+id/new_conversation_create_icon"
+                android:layout_width="@dimen/eb_cta_icon_size"
+                android:layout_height="@dimen/eb_cta_icon_size"
+                android:layout_marginEnd="@dimen/medium_margin"
+                android:contentDescription="@null"
+                android:src="@drawable/ic_message_square_vector"
+                tools:tint="#FFFFFF" />
 
             <org.fossify.commons.views.MyTextView
                 android:id="@+id/new_conversation_create_text"
+                style="@style/EB.Text.W700"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/create_conversation_button"
-                android:textSize="@dimen/extra_big_text_size"
+                android:textSize="@dimen/eb_text_body_lg"
                 tools:textColor="#FFFFFF" />
 
         </LinearLayout>
-
-        <ImageView
-            android:id="@+id/to_section_top_divider"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_height"
-            android:background="@color/divider_grey"
-            android:importantForAccessibility="no" />
 
         <LinearLayout
             android:id="@+id/new_conversation_to_row"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="@dimen/activity_margin"
+            android:layout_marginStart="@dimen/eb_row_padding_h"
             android:layout_marginTop="@dimen/medium_margin"
-            android:layout_marginEnd="@dimen/activity_margin"
+            android:layout_marginEnd="@dimen/eb_row_padding_h"
             android:layout_marginBottom="@dimen/normal_margin"
             android:orientation="horizontal">
 
             <org.fossify.commons.views.MyTextView
                 android:id="@+id/new_conversation_to_label"
+                style="@style/EB.Text.W700"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="@dimen/small_margin"
                 android:layout_marginEnd="@dimen/medium_margin"
                 android:text="@string/to_label"
-                android:textSize="@dimen/big_text_size" />
+                android:textSize="@dimen/eb_text_label" />
 
-            <!-- chips flow left to right and wrap; the underline below always sits
-                 under the row currently being typed on -->
-            <LinearLayout
+            <!-- chips flow left to right and wrap -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/selected_recipients_holder"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:orientation="vertical">
+                app:chipSpacingHorizontal="@dimen/small_margin"
+                app:chipSpacingVertical="@dimen/small_margin">
 
-                <com.google.android.material.chip.ChipGroup
-                    android:id="@+id/selected_recipients_holder"
-                    android:layout_width="match_parent"
+                <org.fossify.commons.views.MyEditText
+                    android:id="@+id/new_conversation_address"
+                    style="@style/EB.Text.W600"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    app:chipSpacingHorizontal="@dimen/small_margin"
-                    app:chipSpacingVertical="@dimen/small_margin">
+                    android:background="@android:color/transparent"
+                    android:gravity="center_vertical"
+                    android:hint="@string/add_contact_or_number"
+                    android:imeOptions="actionDone"
+                    android:inputType="textCapWords"
+                    android:minWidth="150dp"
+                    android:paddingVertical="@dimen/medium_margin"
+                    android:singleLine="true"
+                    android:textSize="@dimen/eb_text_label" />
 
-                    <org.fossify.commons.views.MyEditText
-                        android:id="@+id/new_conversation_address"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:background="@android:color/transparent"
-                        android:gravity="center_vertical"
-                        android:hint="@string/add_contact_or_number"
-                        android:imeOptions="actionDone"
-                        android:inputType="textCapWords"
-                        android:minWidth="150dp"
-                        android:paddingVertical="@dimen/medium_margin"
-                        android:singleLine="true"
-                        android:textSize="@dimen/big_text_size" />
-
-                </com.google.android.material.chip.ChipGroup>
-
-                <ImageView
-                    android:id="@+id/new_conversation_address_underline"
-                    android:layout_width="match_parent"
-                    android:layout_height="@dimen/divider_height"
-                    android:background="@color/divider_grey" />
-
-            </LinearLayout>
+            </com.google.android.material.chip.ChipGroup>
 
         </LinearLayout>
 
         <ImageView
             android:id="@+id/number_suggestion_divider"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_height"
-            android:background="@color/divider_grey"
+            android:layout_height="@dimen/eb_separator_height"
+            android:background="@color/eb_divider"
             android:importantForAccessibility="no"
             android:visibility="gone" />
 
@@ -150,8 +141,8 @@
 
             <ImageView
                 android:id="@+id/number_suggestion_icon"
-                android:layout_width="@dimen/list_icon_size_large"
-                android:layout_height="@dimen/list_icon_size_large"
+                android:layout_width="@dimen/eb_avatar_size_sm"
+                android:layout_height="@dimen/eb_avatar_size_sm"
                 android:background="@drawable/circle_background"
                 android:contentDescription="@string/add_contact_or_number"
                 android:padding="@dimen/normal_margin"
@@ -159,10 +150,11 @@
 
             <org.fossify.commons.views.MyTextView
                 android:id="@+id/number_suggestion_text"
+                style="@style/EB.Text.W700"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="@dimen/activity_margin"
-                android:textSize="@dimen/big_text_size"
+                android:layout_marginStart="@dimen/eb_row_avatar_gap"
+                android:textSize="@dimen/eb_text_body_lg"
                 tools:text="555 123 4567" />
 
         </LinearLayout>
@@ -170,8 +162,8 @@
         <ImageView
             android:id="@+id/add_contact_divider"
             android:layout_width="match_parent"
-            android:layout_height="@dimen/divider_height"
-            android:background="@color/divider_grey" />
+            android:layout_height="@dimen/eb_separator_height"
+            android:background="@color/eb_divider" />
 
         </LinearLayout>
 

@@ -6,10 +6,13 @@ import androidx.recyclerview.widget.RecyclerView
 
 fun RecyclerView.addDividerIfNeeded() {
     if (itemDecorationCount == 0) {
+        // eb_divider/eb_separator_height, not Commons' default divider_grey/divider_height -
+        // for rows whose own layout doesn't already draw a separator (contact rows, search
+        // results), so the line still matches the spec's 2px rgba(36,16,48,.1) everywhere else
         val divider = DividerItemDecoration(context, DividerItemDecoration.VERTICAL).apply {
             setDrawable(GradientDrawable().apply {
-                setColor(resources.getColor(org.fossify.commons.R.color.divider_grey, context.theme))
-                setSize(0, resources.getDimensionPixelSize(org.fossify.commons.R.dimen.divider_height))
+                setColor(resources.getColor(org.fossify.messages.R.color.eb_divider, context.theme))
+                setSize(0, resources.getDimensionPixelSize(org.fossify.messages.R.dimen.eb_separator_height))
             })
         }
         addItemDecoration(divider)
